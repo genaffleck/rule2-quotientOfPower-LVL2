@@ -168,7 +168,7 @@
   </head>
   <body>
     <header>
-      <div class="header-title">Quotient of Powers Rule - 2</div>
+      <div class="header-title">Quotient of Powers Rule</div>
       <div class="stopwatch-container">
         <div class="stopwatch" id="stopwatch">00:00</div>
         <button class="timer-btn" id="startStopBtn" onclick="toggleStopwatch()">
@@ -252,11 +252,15 @@
         return [a / g, b / g];
       }
 
-      // Format with only positive exponents
+      // Format with only positive exponents, no exponent of 1
       function formatPositiveExponent(variable, exp) {
-        if (exp > 0) return `${variable}^{${exp}}`;
-        else if (exp < 0) return `\\dfrac{1}{${variable}^{${-exp}}}`;
-        else return "1";
+        if (exp > 1) return `${variable}^{${exp}}`;
+        if (exp === 1) return `${variable}`;
+        if (exp < 0) {
+          if (exp === -1) return `\\dfrac{1}{${variable}}`;
+          return `\\dfrac{1}{${variable}^{${-exp}}}`;
+        }
+        return "1";
       }
 
       // Generate quotient question
