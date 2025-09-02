@@ -252,15 +252,27 @@
         return [a / g, b / g];
       }
 
-      // Format with only positive exponents, no exponent of 1
-      function formatPositiveExponent(variable, exp) {
-        if (exp > 1) return `${variable}^{${exp}}`;
-        if (exp === 1) return `${variable}`;
-        if (exp < 0) {
-          if (exp === -1) return `\\dfrac{1}{${variable}}`;
-          return `\\dfrac{1}{${variable}^{${-exp}}}`;
+      // Merge coefficients with denominators if negative exponent
+      function mergeCoeffWithExponent(num, den, variable, exp) {
+        if (exp === 0) return den === 1 ? `${num}` : `\\dfrac{${num}}{${den}}`;
+        if (exp > 0) {
+          const varPart = exp === 1 ? `${variable}` : `${variable}^{${exp}}`;
+          if (den === 1) {
+            return num === 1 ? varPart : `${num}${varPart}`;
+          } else {
+            return `\\dfrac{${num}}{${den}}${varPart}`;
+          }
         }
-        return "1";
+        // exp < 0 → goes to denominator
+        const absExp = -exp;
+        const varPart =
+          absExp === 1 ? `${variable}` : `${variable}^{${absExp}}`;
+        const newDen = den === 1 ? `${den}${varPart}` : `${den}${varPart}`;
+        if (num === 1) {
+          return `\\dfrac{1}{${newDen}}`;
+        } else {
+          return `\\dfrac{${num}}{${newDen}}`;
+        }
       }
 
       // Generate quotient question
@@ -279,7 +291,7 @@
 
           steps.push(`\\(\\quad\\dfrac{${v}^{${m}}}{${v}^{${n}}}\\)`);
           steps.push(`\\(= ${v}^{${m}-${n}}\\)`);
-          steps.push(`\\(= ${formatPositiveExponent(v, diff)}\\)`);
+          steps.push(`\\(= ${mergeCoeffWithExponent(1, 1, v, diff)}\\)`);
         } else {
           const a = getRandomInt(1, 9);
           const b = getRandomInt(1, 9);
@@ -293,39 +305,8 @@
 
           steps.push(`\\(\\quad\\dfrac{${a}${v}^{${m}}}{${b}${v}^{${n}}}\\)`);
           steps.push(`\\(= \\dfrac{${a}}{${b}} ${v}^{${m}-${n}}\\)`);
-          steps.push(
-            `\\(= \\dfrac{${a}}{${b}}\\cdot ${formatPositiveExponent(
-              v,
-              diff
-            )}\\)`
-          );
 
-          // ✅ Final answer formatting
-          let finalStr = "";
-          if (diff === 0) {
-            if (num === 1 && den === 1) {
-              finalStr = "1";
-            } else if (den === 1) {
-              finalStr = `${num}`;
-            } else {
-              finalStr = `\\dfrac{${num}}{${den}}`;
-            }
-          } else {
-            if (num === 1 && den === 1) {
-              finalStr = `${formatPositiveExponent(v, diff)}`;
-            } else if (den === 1) {
-              finalStr =
-                num === 1
-                  ? `${formatPositiveExponent(v, diff)}`
-                  : `${num}${formatPositiveExponent(v, diff)}`;
-            } else {
-              finalStr = `\\dfrac{${num}}{${den}}${formatPositiveExponent(
-                v,
-                diff
-              )}`;
-            }
-          }
-
+          let finalStr = mergeCoeffWithExponent(num, den, v, diff);
           steps.push(`\\(= ${finalStr}\\)`);
         }
 
